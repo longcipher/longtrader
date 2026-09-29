@@ -128,10 +128,25 @@ impl TerminalClient {
         timeframe: proto::Timeframe,
         limit: u32,
     ) -> Result<Vec<proto::Candle>, TerminalClientError> {
+        self.get_candles_window(venue, symbol, timeframe, None, None, limit).await
+    }
+
+    /// Fetch OHLCV candles with optional time window.
+    pub async fn get_candles_window(
+        &self,
+        venue: &str,
+        symbol: &str,
+        timeframe: proto::Timeframe,
+        start_ms: Option<i64>,
+        end_ms: Option<i64>,
+        limit: u32,
+    ) -> Result<Vec<proto::Candle>, TerminalClientError> {
         let req = proto::GetCandlesRequest {
             venue: venue.to_string(),
             symbol: symbol.to_string(),
             timeframe: buffa::EnumValue::Known(timeframe),
+            start_ms,
+            end_ms,
             pagination: crate::proto::longtrader::common::v1::Pagination {
                 limit: u64::from(limit),
                 ..Default::default()
